@@ -1,0 +1,8 @@
+{
+  "environments": {
+    "production": "https://app.xipwallet.org",
+    "development": "https://app.dev.xipwallet.org"
+  },
+  "popup": { "width": 440, "height": 680 },
+  "closedPollMs": 500
+}
