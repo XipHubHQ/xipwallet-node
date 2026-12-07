@@ -1,6 +1,6 @@
 {
   "name": "@xiphub/xipwallet-sdk",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "keywords": [
     "xipwallet",
     "wallet",
@@ -9,7 +9,7 @@
   ],
   "homepage": "https://github.com/XipHubHQ/xipwallet-node#readme",
   "bugs": {
-    "url": "https://xipwallet.org/contact"
+    "url": "https://xipwallet.ai/contact"
   },
   "repository": {
     "type": "git",
@@ -17,7 +17,7 @@
   },
   "author": {
     "name": "XipWallet",
-    "url": "https://xipwallet.org"
+    "url": "https://xipwallet.ai"
   },
   "license": "MIT",
   "type": "module",
