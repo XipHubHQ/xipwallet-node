@@ -7,7 +7,7 @@ act's result.
 ## Before you start
 
 The pop-up answers only pages whose origin is registered as yours. Send us, through
-[xipwallet.org/contact](https://xipwallet.org/contact) on For businesses:
+[xipwallet.ai/contact](https://xipwallet.ai/contact) on For businesses:
 
 - your site's name, as people know it;
 - each origin your pages open XipWallet from, such as `https://example.com`, for production and for
@@ -41,7 +41,7 @@ browser blocks one that opens later. What an act needs from your server, such as
 can be passed as a promise; if it rejects, the pop-up closes and the act rejects as `refused`, with
 your error as its `cause`.
 
-The pop-up opens on app.xipwallet.org, or app.dev.xipwallet.org in development; on a phone, as a tab
+The pop-up opens on app.xipwallet.ai, or app.dev.xipwallet.ai in development; on a phone, as a tab
 of its own. One act runs at a time. The pop-up closes once the act is done, and the act's promise
 gives its result, or rejects with a `XipWalletError` (below).
 
@@ -69,12 +69,12 @@ wallet's. A new person's wallet has its address at once and can hold collectible
 made on the chain with their first act.
 
 `token` is a JWT XipWallet signs by ES256, which your server checks against XipWallet's key set at
-`https://xipwallet.org/.well-known/jwks.json`. Its header's `typ` is `xipwallet-sign-in+jwt`, and
+`https://xipwallet.ai/.well-known/jwks.json`. Its header's `typ` is `xipwallet-sign-in+jwt`, and
 its `kid` names the key in the set. Its claims:
 
 | Claim     | What it holds                                                    |
 | --------- | ---------------------------------------------------------------- |
-| `iss`     | `https://xipwallet.org`, where the key set is                    |
+| `iss`     | `https://xipwallet.ai`, where the key set is                     |
 | `aud`     | your page's origin, as registered, such as `https://example.com` |
 | `nonce`   | your nonce                                                       |
 | `address` | the person's wallet address, checksummed as EIP-55 writes it     |
@@ -91,7 +91,7 @@ Check the token on your server with any JWT library: its signature against the k
 ```ts
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
-const ISSUER = 'https://xipwallet.org';
+const ISSUER = 'https://xipwallet.ai';
 const keys = createRemoteJWKSet(new URL(`${ISSUER}/.well-known/jwks.json`));
 
 /** The person's wallet address where their sign-in holds, or null. */
@@ -111,8 +111,8 @@ export async function signedIn(token: string): Promise<string | null> {
 }
 ```
 
-In development, the issuer is `https://dev.xipwallet.org`, with its key set at
-`https://dev.xipwallet.org/.well-known/jwks.json`.
+In development, the issuer is `https://dev.xipwallet.ai`, with its key set at
+`https://dev.xipwallet.ai/.well-known/jwks.json`.
 
 ## Send a collectible
 
