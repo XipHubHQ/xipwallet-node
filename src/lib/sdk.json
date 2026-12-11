@@ -3,6 +3,10 @@
     "production": "https://app.xipwallet.ai",
     "development": "https://app.dev.xipwallet.ai"
   },
+  "apiEnvironments": {
+    "production": "https://api.xipwallet.ai",
+    "development": "https://api.dev.xipwallet.ai"
+  },
   "popup": { "width": 440, "height": 680 },
   "closedPollMs": 500
 }

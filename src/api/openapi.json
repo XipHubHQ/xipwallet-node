@@ -1,0 +1,1191 @@
+{
+  "openapi": "3.1.1",
+  "info": { "title": "XipWallet", "version": "2026-12-06" },
+  "servers": [
+    { "url": "https://api.xipwallet.ai", "description": "Production" },
+    { "url": "https://api.dev.xipwallet.ai", "description": "Development" }
+  ],
+  "security": [{ "ApiKey": [] }, { "OAuth": ["wallet"] }],
+  "paths": {
+    "/wallet": {
+      "get": {
+        "operationId": "getWallet",
+        "parameters": [{ "$ref": "#/components/parameters/XipVersion" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PublicWallet" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/mandate": {
+      "get": {
+        "operationId": "getMandate",
+        "parameters": [{ "$ref": "#/components/parameters/XipVersion" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PublicMandate" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/approval-requests": {
+      "post": {
+        "operationId": "createApprovalRequest",
+        "parameters": [
+          { "$ref": "#/components/parameters/XipVersion" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateApprovalRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" },
+              "Location": { "$ref": "#/components/headers/Location" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicApprovalRequest" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "413": { "$ref": "#/components/responses/ContentTooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "422": { "$ref": "#/components/responses/UnprocessableContent" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/approval-requests/{id}": {
+      "get": {
+        "operationId": "getApprovalRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" }
+          },
+          { "$ref": "#/components/parameters/XipVersion" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicApprovalRequest" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/card-payments": {
+      "post": {
+        "operationId": "createCardPayment",
+        "parameters": [
+          { "$ref": "#/components/parameters/XipVersion" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateCardPayment" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PublicCardPayment" } }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" },
+              "Location": { "$ref": "#/components/headers/Location" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicApprovalRequest" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "413": { "$ref": "#/components/responses/ContentTooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "422": { "$ref": "#/components/responses/UnprocessableContent" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/link-payments": {
+      "post": {
+        "operationId": "createLinkPayment",
+        "parameters": [
+          { "$ref": "#/components/parameters/XipVersion" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateLinkPayment" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" },
+              "Location": { "$ref": "#/components/headers/Location" }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PublicLinkPayment" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "413": { "$ref": "#/components/responses/ContentTooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "422": { "$ref": "#/components/responses/UnprocessableContent" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/link-payments/{id}": {
+      "get": {
+        "operationId": "getLinkPayment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" }
+          },
+          { "$ref": "#/components/parameters/XipVersion" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PublicLinkPayment" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/UnprocessableContent" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/wallet-payments": {
+      "post": {
+        "operationId": "createWalletPayment",
+        "parameters": [
+          { "$ref": "#/components/parameters/XipVersion" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateWalletPayment" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" },
+              "Location": { "$ref": "#/components/headers/Location" }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/PublicWalletPayment" },
+                    { "$ref": "#/components/schemas/PublicApprovalRequest" }
+                  ],
+                  "discriminator": {
+                    "propertyName": "object",
+                    "mapping": {
+                      "wallet_payment": "#/components/schemas/PublicWalletPayment",
+                      "approval_request": "#/components/schemas/PublicApprovalRequest"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "413": { "$ref": "#/components/responses/ContentTooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "422": { "$ref": "#/components/responses/UnprocessableContent" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/wallet-payments/{id}": {
+      "get": {
+        "operationId": "getWalletPayment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" }
+          },
+          { "$ref": "#/components/parameters/XipVersion" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicWalletPayment" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/x402-payments": {
+      "post": {
+        "operationId": "createX402Payment",
+        "parameters": [
+          { "$ref": "#/components/parameters/XipVersion" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateX402Payment" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PublicX402Payment" } }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+              "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+              "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+              "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+              "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+              "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+              "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" },
+              "Location": { "$ref": "#/components/headers/Location" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicApprovalRequest" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "413": { "$ref": "#/components/responses/ContentTooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "422": { "$ref": "#/components/responses/UnprocessableContent" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateApprovalRequest": {
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?$"
+          },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amount_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "currency": { "type": "string", "const": "USD" }
+            },
+            "required": ["amount_minor", "currency"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["merchant", "amount"],
+        "additionalProperties": false
+      },
+      "CreateCardPayment": {
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?$"
+          },
+          "seller_profile": {
+            "type": "string",
+            "pattern": "^profile_(?:test_)?[0-9A-Za-z]{1,200}$"
+          },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amount_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "currency": { "type": "string", "const": "USD" }
+            },
+            "required": ["amount_minor", "currency"],
+            "additionalProperties": false
+          },
+          "approval_request_id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" }
+        },
+        "required": ["merchant", "seller_profile", "amount"],
+        "additionalProperties": false
+      },
+      "CreateLinkPayment": {
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?$"
+          },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amount_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "currency": { "type": "string", "const": "USD" }
+            },
+            "required": ["amount_minor", "currency"],
+            "additionalProperties": false
+          },
+          "context": { "type": "string", "minLength": 100, "maxLength": 1000 },
+          "network_id": { "type": "string", "pattern": "^[0-9A-Za-z_]{1,255}$" },
+          "merchant_account_id": { "type": "string", "pattern": "^acct_[0-9A-Za-z]{1,250}$" },
+          "approval_request_id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" }
+        },
+        "required": ["merchant", "amount", "context"],
+        "additionalProperties": false
+      },
+      "CreateWalletPayment": {
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?$"
+          },
+          "address": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" },
+          "coin": { "type": "string", "enum": ["USDC", "USDT"] },
+          "network": { "type": "string", "enum": ["ethereum", "base"] },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amount_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "currency": { "type": "string", "const": "USD" }
+            },
+            "required": ["amount_minor", "currency"],
+            "additionalProperties": false
+          },
+          "approval_request_id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" }
+        },
+        "required": ["merchant", "address", "coin", "network", "amount"],
+        "additionalProperties": false
+      },
+      "CreateX402Payment": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "maxLength": 2048, "format": "uri" },
+          "payment_required": {
+            "type": "string",
+            "maxLength": 8192,
+            "pattern": "^[A-Za-z0-9+/_-]+={0,2}$"
+          },
+          "approval_request_id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" }
+        },
+        "required": ["address", "payment_required"],
+        "additionalProperties": false
+      },
+      "PublicApprovalRequest": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+          "object": { "type": "string", "const": "approval_request" },
+          "merchant": {
+            "type": "string",
+            "maxLength": 253,
+            "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?$"
+          },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amount_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "currency": { "type": "string", "const": "USD" }
+            },
+            "required": ["amount_minor", "currency"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "approved", "declined", "expired", "canceled"]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          },
+          "approval_url": { "type": "string", "format": "uri" },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "merchant",
+          "amount",
+          "status",
+          "expires_at",
+          "approval_url",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "PublicCardPayment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+          "object": { "type": "string", "const": "card_payment" },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amount_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "currency": { "type": "string", "const": "USD" }
+            },
+            "required": ["amount_minor", "currency"]
+          },
+          "token": { "type": ["string", "null"] },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          },
+          "approval_request_id": {
+            "anyOf": [
+              { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+              { "type": "null" }
+            ]
+          },
+          "proof": { "type": ["string", "null"] },
+          "signals": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": { "ai.xipwallet.proof": { "type": "string" } },
+                "required": ["ai.xipwallet.proof"]
+              },
+              { "type": "null" }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "amount",
+          "token",
+          "expires_at",
+          "approval_request_id",
+          "proof",
+          "signals",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "PublicErrorBody": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": { "type": "string" },
+                    "code": { "type": "string" },
+                    "message": { "type": "string" }
+                  },
+                  "required": ["path", "code", "message"]
+                }
+              },
+              "request_id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+              "doc_url": { "anyOf": [{ "type": "string", "format": "uri" }, { "type": "null" }] }
+            },
+            "required": ["code", "message", "details", "request_id", "doc_url"],
+            "additionalProperties": {}
+          }
+        },
+        "required": ["error"]
+      },
+      "PublicLinkPayment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+          "object": { "type": "string", "const": "link_payment" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "succeeded",
+              "declined",
+              "expired",
+              "canceled",
+              "failed"
+            ]
+          },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amount_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "currency": { "type": "string", "const": "USD" }
+            },
+            "required": ["amount_minor", "currency"]
+          },
+          "approval_url": { "anyOf": [{ "type": "string", "format": "uri" }, { "type": "null" }] },
+          "token": { "type": ["string", "null"] },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "approval_request_id": {
+            "anyOf": [
+              { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+              { "type": "null" }
+            ]
+          },
+          "proof": { "type": ["string", "null"] },
+          "signals": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": { "ai.xipwallet.proof": { "type": "string" } },
+                "required": ["ai.xipwallet.proof"]
+              },
+              { "type": "null" }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "status",
+          "amount",
+          "approval_url",
+          "token",
+          "expires_at",
+          "approval_request_id",
+          "proof",
+          "signals",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "PublicMandate": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["none", "pending", "active"] },
+          "limits": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "budget": {
+                    "type": "object",
+                    "properties": {
+                      "amount_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+                      "currency": { "type": "string", "const": "USD" }
+                    },
+                    "required": ["amount_minor", "currency"]
+                  },
+                  "per_payment": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "object",
+                        "properties": {
+                          "amount_minor": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000000
+                          },
+                          "currency": { "type": "string", "const": "USD" }
+                        },
+                        "required": ["amount_minor", "currency"]
+                      },
+                      "max": {
+                        "type": "object",
+                        "properties": {
+                          "amount_minor": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000000
+                          },
+                          "currency": { "type": "string", "const": "USD" }
+                        },
+                        "required": ["amount_minor", "currency"]
+                      }
+                    },
+                    "required": ["min", "max"]
+                  },
+                  "merchants": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 253,
+                      "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?$"
+                    }
+                  },
+                  "frequency": {
+                    "type": "object",
+                    "properties": {
+                      "count": { "type": "integer", "minimum": 1, "maximum": 1000 },
+                      "per": { "type": "string", "enum": ["day", "week", "month"] }
+                    },
+                    "required": ["count", "per"]
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+                  },
+                  "approve_each": { "type": "boolean" }
+                },
+                "required": [
+                  "budget",
+                  "per_payment",
+                  "merchants",
+                  "frequency",
+                  "expires_at",
+                  "approve_each"
+                ]
+              },
+              { "type": "null" }
+            ]
+          },
+          "proof": { "type": ["string", "null"] }
+        },
+        "required": ["status", "limits", "proof"]
+      },
+      "PublicWallet": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "anyOf": [{ "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" }, { "type": "null" }]
+          },
+          "chains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "id": { "type": "string" }, "name": { "type": "string" } },
+              "required": ["id", "name"]
+            }
+          }
+        },
+        "required": ["address", "chains"]
+      },
+      "PublicWalletPayment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+          "object": { "type": "string", "const": "wallet_payment" },
+          "status": { "type": "string", "enum": ["sending", "done", "failed"] },
+          "network": { "type": "string", "enum": ["ethereum", "base"] },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amount_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "currency": { "type": "string", "const": "USD" }
+            },
+            "required": ["amount_minor", "currency"]
+          },
+          "transaction": { "type": ["string", "null"] },
+          "approval_request_id": {
+            "anyOf": [
+              { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+              { "type": "null" }
+            ]
+          },
+          "proof": { "type": ["string", "null"] },
+          "signals": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": { "ai.xipwallet.proof": { "type": "string" } },
+                "required": ["ai.xipwallet.proof"]
+              },
+              { "type": "null" }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "status",
+          "network",
+          "amount",
+          "transaction",
+          "approval_request_id",
+          "proof",
+          "signals",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "PublicX402Payment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+          "object": { "type": "string", "const": "x402_payment" },
+          "payment_signature": { "type": ["string", "null"] },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          },
+          "approval_request_id": {
+            "anyOf": [
+              { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+              { "type": "null" }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "payment_signature",
+          "expires_at",
+          "approval_request_id",
+          "created_at",
+          "updated_at"
+        ]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Bad Request",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "Unauthorized": {
+        "description": "Unauthorized",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+          "WWW-Authenticate": { "$ref": "#/components/headers/WWW-Authenticate" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "Forbidden": {
+        "description": "Forbidden",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+          "WWW-Authenticate": { "$ref": "#/components/headers/WWW-Authenticate" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "NotFound": {
+        "description": "Not Found",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "Conflict": {
+        "description": "Conflict",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "ContentTooLarge": {
+        "description": "Content Too Large",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Unsupported Media Type",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "UnprocessableContent": {
+        "description": "Unprocessable Content",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too Many Requests",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+          "X-RateLimit-Limit": { "$ref": "#/components/headers/X-RateLimit-Limit" },
+          "X-RateLimit-Remaining": { "$ref": "#/components/headers/X-RateLimit-Remaining" },
+          "X-RateLimit-Reset": { "$ref": "#/components/headers/X-RateLimit-Reset" },
+          "Retry-After": { "$ref": "#/components/headers/Retry-After" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "InternalServerError": {
+        "description": "Internal Server Error",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "BadGateway": {
+        "description": "Bad Gateway",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Service Unavailable",
+        "headers": {
+          "Xip-Version": { "$ref": "#/components/headers/Xip-Version" },
+          "X-Request-Id": { "$ref": "#/components/headers/X-Request-Id" },
+          "Content-Language": { "$ref": "#/components/headers/Content-Language" },
+          "Cache-Control": { "$ref": "#/components/headers/Cache-Control" },
+          "Retry-After": { "$ref": "#/components/headers/Retry-After" }
+        },
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/PublicErrorBody" } }
+        }
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": { "type": "string" }
+      },
+      "XipVersion": {
+        "name": "Xip-Version",
+        "in": "header",
+        "schema": { "type": "string", "enum": ["2026-12-06"] }
+      }
+    },
+    "headers": {
+      "Cache-Control": { "schema": { "type": "string" } },
+      "Content-Language": { "schema": { "type": "string" } },
+      "Location": { "schema": { "type": "string" } },
+      "Retry-After": { "schema": { "type": "integer" } },
+      "WWW-Authenticate": { "schema": { "type": "string" } },
+      "X-RateLimit-Limit": { "schema": { "type": "integer" } },
+      "X-RateLimit-Remaining": { "schema": { "type": "integer" } },
+      "X-RateLimit-Reset": { "schema": { "type": "integer" } },
+      "X-Request-Id": { "schema": { "type": "string" } },
+      "Xip-Version": { "schema": { "type": "string" } }
+    },
+    "securitySchemes": {
+      "ApiKey": { "type": "http", "scheme": "bearer" },
+      "OAuth": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://backend.xipwallet.ai/auth/oauth2/authorize",
+            "tokenUrl": "https://backend.xipwallet.ai/auth/oauth2/token",
+            "scopes": { "wallet": "" }
+          }
+        }
+      }
+    }
+  }
+}

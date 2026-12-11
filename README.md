@@ -26,7 +26,7 @@ app on Base Sepolia instead.
 npm install @xiphub/xipwallet-sdk
 ```
 
-It runs in the browser, has no dependencies and carries its own types.
+It has no dependencies and carries its own types.
 
 ## Open an act from a click
 
@@ -220,6 +220,73 @@ try {
   throw error;
 }
 ```
+
+## Call XipWallet's API from your server
+
+XipWallet's API reads a person's wallet and the limits they set, and pays within them. Call it from
+your server: an API key never goes in a page.
+
+[Make a key](https://developer.xipwallet.ai/console/) and set the limits it pays within.
+
+```ts
+import { XipWalletApi } from '@xiphub/xipwallet-sdk/api';
+
+const xipwallet = new XipWalletApi({ apiKey: process.env.XIPWALLET_API_KEY ?? '' });
+```
+
+Give `environment: 'development'` to call XipWallet's development API.
+[The quickstart](https://developer.xipwallet.ai/docs/guides/quickstart) says how to get a key there.
+
+Every method of the API is a method of the client, named as the API's document names it.
+
+### Read
+
+```ts
+const { data, error } = await xipwallet.getWallet();
+
+if (error) throw new Error('The wallet could not be read.');
+
+const address = data.address;
+```
+
+A method answers `{ data, error, request, response }`. `data` is the answer when the call went
+through. `error` is the API's error when it didn't, and its `code` is the one to branch on:
+`error.error.code`. When no answer comes, `error` is what `fetch` threw. Give
+`throwOnError: true` to a call to have it throw the error instead.
+
+### Pay
+
+Each call that makes something takes an `Idempotency-Key` that you make: a new one for each payment.
+
+```ts
+const { data, error } = await xipwallet.createWalletPayment({
+  headers: { 'Idempotency-Key': crypto.randomUUID() },
+  body: {
+    merchant: 'example.com',
+    address: sellerAddress,
+    coin: 'USDC',
+    network: 'base',
+    amount: { amount_minor: 1250, currency: 'USD' },
+  },
+});
+
+if (error) throw new Error('The payment was not confirmed.');
+
+if (data.object === 'approval_request') {
+  // If data.status is 'pending', send the person to data.approval_url to approve this payment.
+  // Once they have, make a new call with approval_request_id: data.id.
+} else {
+  // Read the payment with getWalletPayment until it's done or failed.
+}
+```
+
+An amount is in cents. Send the same call again with the same `Idempotency-Key` within 24 hours,
+and the API won't make it twice. After a success or a 500, it gives the same answer, with any token
+or signature left out. After a refusal, it runs the call again. The SDK makes up none.
+
+### Versions
+
+Each request carries the version of the API this SDK was made for.
 
 ## Naming XipWallet and XipID
 

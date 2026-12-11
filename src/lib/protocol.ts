@@ -1,7 +1,6 @@
 /**
- * What the pop-up and the partner's page that opened it say to each other, by `postMessage`
- * (XIPWALLET-158): the shapes the SDK posts and reads, which the app's act page (`/act`) holds its
- * own schemas to.
+ * What the pop-up and the partner's page that opened it say to each other, by `postMessage`: the
+ * shapes the SDK posts and reads, which the app's act page (`/act`) holds its own schemas to.
  *
  * 1. The pop-up, once it can take an act, posts `xipwallet:ready` to its opener, to any origin,
  *    since it doesn't know the opener's yet; it carries nothing.
@@ -28,8 +27,7 @@ export interface SignInArguments {
 
 /**
  * A collectible's send or approval: its contract, the address it goes to and its token id; and the
- * partner's server's signed request for it, a compact JWS, where the partner gives one
- * (XIPWALLET-173).
+ * partner's server's signed request for it, a compact JWS, where the partner gives one.
  */
 export interface CollectibleArguments {
   readonly act: 'sendCollectible' | 'approveCollectible';
