@@ -1,10 +1,10 @@
 /**
- * The SDK on a partner's page (XIPWALLET-158), against a pop-up standing in for XipWallet's act page:
- * each act opens the pop-up at once, in the click that calls it; answers each ready with its request,
- * to the app's origin alone, once a nonce or a signed request given as a promise is in, a
- * collectible act carrying the partner's signed request where it gives one (XIPWALLET-173); reads no
- * message but its own pop-up's, from that origin, about that act; and settles with the act's result,
- * or rejects with the code the README's table gives it.
+ * The SDK on a partner's page, against a pop-up standing in for XipWallet's act page: each act opens
+ * the pop-up at once, in the click that calls it; answers each ready with its request, to the app's
+ * origin alone, once a nonce or a signed request given as a promise is in, a collectible act carrying
+ * the partner's signed request where it gives one; reads no message but its own pop-up's, from that
+ * origin, about that act; and settles with the act's result, or rejects with the code the README's
+ * table gives it.
  */
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { ACT_PATH } from './protocol.js';

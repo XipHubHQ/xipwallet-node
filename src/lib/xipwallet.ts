@@ -10,9 +10,9 @@ import config from './sdk.json' with { type: 'json' };
 import { XipWalletError, type XipWalletErrorCode } from './xipwallet-error.js';
 
 /**
- * XipWallet in a pop-up for each act a person takes with their wallet on a partner's page
- * (XIPWALLET-158), as the package's README gives it. Each act opens the pop-up at once, in the click
- * that calls it, at the app's act page; answers the pop-up's ready with its request
+ * XipWallet in a pop-up for each act a person takes with their wallet on a partner's page, as the
+ * package's README gives it. Each act opens the pop-up at once, in the click that calls it, at the
+ * app's act page; answers the pop-up's ready with its request
  * (`protocol.ts`), once an argument the partner gives as a promise is in; and settles with the act's
  * result, or rejects with a `XipWalletError`: `refused`, its cause the partner's own, where that
  * promise rejects, the pop-up closed at once. One act runs at a time. The SDK reads a message only from the pop-up it opened, from the app's origin, and
