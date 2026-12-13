@@ -106,7 +106,7 @@ export async function signedIn(token: string): Promise<string | null> {
     if (typeof payload.nonce !== 'string' || !takeNonce(payload.nonce)) return null; // yours, once
     return typeof payload.address === 'string' ? payload.address : null;
   } catch {
-    return null; // not XipWallet's, not for your page, or expired
+    return null; // not XipWallet's, not for your page, expired, or XipWallet's key set couldn't be read
   }
 }
 ```
@@ -194,21 +194,22 @@ In development, until your key is registered, a send or approval goes without on
 
 ## Fees
 
-The person pays no fee. Each send's and approval's network fee, and the making of the person's
-wallet with their first, are billed to you.
+On Base, the person pays no fee. Your monthly invoice counts the acts on Base that go through: a
+person's first act, which makes their wallet, as "XipWallets made", and each act after it as "Acts
+sponsored", each at a set price.
 
 ## When an act doesn't go
 
 The act's promise rejects with a `XipWalletError`, whose `code` says why:
 
-| `code`     | When                                                                                                                                                                                                                            | What your page does                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `blocked`  | The browser didn't open the pop-up.                                                                                                                                                                                             | Call the act before any `await` in a click's handler, and offer it again |
-| `busy`     | Another act's pop-up is open, and it's brought forward.                                                                                                                                                                         | Wait for that act's result                                               |
-| `declined` | The person closed the pop-up, or said no, before the act went.                                                                                                                                                                  | Nothing went: offer the act again                                        |
-| `refused`  | XipWallet doesn't take the act: your page's origin or the contract isn't registered, an argument isn't in shape, your signed request doesn't hold, or the token isn't in the person's wallet; or a promise you passed rejected. | Check what you registered and what you passed                            |
-| `failed`   | The act certainly didn't go, for a reason neither yours nor the person's.                                                                                                                                                       | Offer it again later                                                     |
-| `unknown`  | The pop-up closed after the person confirmed a send or an approval, before Base held it.                                                                                                                                        | It may still land: read the chain, such as the token's owner             |
+| `code`     | When                                                                                                                                                                                                                                                                                   | What your page does                                                         |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `blocked`  | The browser didn't open the pop-up.                                                                                                                                                                                                                                                    | Call the act before any `await` in a click's handler, and offer it again    |
+| `busy`     | Another act's pop-up is open, and it's brought forward.                                                                                                                                                                                                                                | Wait for that act's result                                                  |
+| `declined` | The person closed the pop-up, or said no, before the act went.                                                                                                                                                                                                                         | Nothing went: offer the act again                                           |
+| `refused`  | XipWallet doesn't take the act: your page's origin or the contract isn't registered, an argument isn't in shape, your signed request doesn't hold, or the token isn't in the person's wallet; or XipWallet can't let the act go and doesn't say why; or a promise you passed rejected. | Check what you registered and what you passed                               |
+| `failed`   | The act certainly didn't go: XipWallet couldn't carry it out, or, for a send or an approval, the contract's own call failed.                                                                                                                                                           | Offer it again later. If it fails again, check the contract and the address |
+| `unknown`  | The pop-up closed after the person confirmed a send or an approval, before Base held it.                                                                                                                                                                                               | It may still land: read the chain, such as the token's owner                |
 
 ```ts
 import { XipWalletError } from '@xiphub/xipwallet-sdk';
@@ -237,7 +238,8 @@ const xipwallet = new XipWalletApi({ apiKey: process.env.XIPWALLET_API_KEY ?? ''
 Give `environment: 'development'` to call XipWallet's development API.
 [The quickstart](https://developer.xipwallet.ai/docs/guides/quickstart) says how to get a key there.
 
-Every method of the API is a method of the client, named as the API's document names it.
+Every method of the API is a method of the client, named as the API's document names it. A call
+that gives its own `auth` is sent with it, in place of your key.
 
 ### Read
 
@@ -251,8 +253,10 @@ const address = data.address;
 
 A method answers `{ data, error, request, response }`. `data` is the answer when the call went
 through. `error` is the API's error when it didn't, and its `code` is the one to branch on:
-`error.error.code`. When no answer comes, `error` is what `fetch` threw. Give
-`throwOnError: true` to a call to have it throw the error instead.
+`error.error.code`. Where something other than the API answers, `error` still has its shape: a 502,
+503 or 504 takes the API's code for it, and any other answer `response_unrecognized`. Its
+`request_id` is empty, and the status is `response.status`. When no answer comes, `error` is what
+`fetch` threw. Give `throwOnError: true` to a call to have it throw the error instead.
 
 ### Pay
 
@@ -283,6 +287,9 @@ if (data.object === 'approval_request') {
 An amount is in cents. Send the same call again with the same `Idempotency-Key` within 24 hours,
 and the API won't make it twice. After a success or a 500, it gives the same answer, with any token
 or signature left out. After a refusal, it runs the call again. The SDK makes up none.
+
+Printing a payment's answer leaves out its token or signature, and so does a spread of it: read it
+by its name. JSON keeps it.
 
 ### Versions
 

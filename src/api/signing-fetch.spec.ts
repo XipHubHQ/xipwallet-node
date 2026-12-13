@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
- * The `fetch` that carries the key: a request for its origin takes the key, on a copy; one for any
- * other, and one whose address doesn't parse, goes on as it came.
+ * The `fetch` that carries the key: a request for its origin that carries no `Authorization` takes
+ * the key, on a copy; one that carries its own is sent with it; one for any other origin, and one
+ * whose address doesn't parse, goes on as it came.
  */
 import { describe, expect, it, vi } from 'vitest';
 import { signingFetch } from './signing-fetch.js';
@@ -26,6 +27,18 @@ describe('signingFetch', () => {
     expect(sent).not.toBe(built);
     expect(sent instanceof Request && sent.headers.get('Authorization')).toBe(AUTHORIZATION);
     expect(built.headers.get('Authorization')).toBeNull();
+  });
+
+  it('sends the Authorization a request for its origin already carries, in place of the key', async () => {
+    const base = standIn();
+    const built = new Request(`${ORIGIN}/wallet`, {
+      headers: { Authorization: 'Bearer example-own' },
+    });
+
+    await signingFetch(ORIGIN, AUTHORIZATION, base)(built);
+
+    const sent = base.mock.calls[0]?.[0];
+    expect(sent instanceof Request && sent.headers.get('Authorization')).toBe('Bearer example-own');
   });
 
   it('adds the key to an address of its origin given with options', async () => {

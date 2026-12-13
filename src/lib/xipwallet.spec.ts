@@ -21,6 +21,7 @@ const CONTRACT = `0x${'12'.repeat(20)}`;
 const RECIPIENT = `0x${'34'.repeat(20)}`;
 const TRANSACTION_HASH = `0x${'ab'.repeat(32)}`;
 const READY = { type: 'xipwallet:ready' };
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 /** The pop-up as the SDK uses it: what it was posted, whether it's closed, and its focus. */
 interface FakePopup {
@@ -98,6 +99,12 @@ async function answer(popup: FakePopup, message: Record<string, unknown>): Promi
   fromPopup(popup, READY);
   await aTaskLater();
   fromPopup(popup, { ...message, id: requestIdOf(popup) });
+}
+
+/** `crypto` as a page that isn't a secure context has it: `getRandomValues` and no `randomUUID`. */
+function stubInsecureCrypto(): void {
+  const real = crypto;
+  vi.stubGlobal('crypto', { getRandomValues: real.getRandomValues.bind(real) });
 }
 
 afterEach(() => {
@@ -393,5 +400,70 @@ describe('XipWallet', () => {
     expect(error).toMatchObject({ code: 'refused', cause });
     expect(popup.closed).toBe(true);
     expect(popup.posted).toEqual([]);
+  });
+
+  it("posts a request whose id is a version 4 UUID where the page has no randomUUID, as one that isn't a secure context has none, and settles with the act's result", async () => {
+    stubInsecureCrypto();
+    const popup = fakePopup();
+    stubOpen(popup);
+
+    const signingIn = new XipWallet({ environment: 'development' }).signIn({ nonce: NONCE });
+    fromPopup(popup, READY);
+    await aTaskLater();
+    fromPopup(popup, {
+      type: 'xipwallet:result',
+      id: requestIdOf(popup),
+      result: { address: ADDRESS, token: TOKEN },
+    });
+
+    expect('randomUUID' in crypto).toBe(false);
+    expect(requestIdOf(popup)).toMatch(UUID_V4);
+    await expect(signingIn).resolves.toEqual({ address: ADDRESS, token: TOKEN });
+    expect(popup.closed).toBe(true);
+  });
+
+  it('rejects as a XipWalletError where such a page has the person close the pop-up or gives a nonce that fails, and never holds the next act busy', async () => {
+    stubInsecureCrypto();
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const first = fakePopup();
+    const second = fakePopup();
+    stubOpen(first, second);
+    const wallet = new XipWallet({ environment: 'development' });
+    const cause = new Error('no nonce');
+
+    const declined = codeOf(wallet.signIn({ nonce: NONCE }));
+    first.closed = true;
+    vi.advanceTimersByTime(config.closedPollMs);
+    const refused = await wallet
+      .signIn({ nonce: Promise.reject(cause) })
+      .catch((rejection: unknown) => rejection);
+
+    expect(await declined).toBe('declined');
+    expect(refused).toBeInstanceOf(XipWalletError);
+    expect(refused).toMatchObject({ code: 'refused', cause });
+    expect(second.closed).toBe(true);
+  });
+
+  it('rejects as refused where the browser cannot post the request, with its error as the cause, the pop-up closed, and never holds the next act busy', async () => {
+    const first = fakePopup();
+    const second = fakePopup();
+    const open = stubOpen(first, second);
+    const wallet = new XipWallet({ environment: 'development' });
+    const cause = new DOMException('The request could not be cloned.', 'DataCloneError');
+    first.postMessage = () => {
+      throw cause;
+    };
+
+    const signingIn = wallet.signIn({ nonce: NONCE });
+    fromPopup(first, READY);
+    const error = await signingIn.catch((rejection: unknown) => rejection);
+    const next = wallet.signIn({ nonce: NONCE });
+    await answer(second, { type: 'xipwallet:result', result: { address: ADDRESS, token: TOKEN } });
+
+    expect(error).toBeInstanceOf(XipWalletError);
+    expect(error).toMatchObject({ code: 'refused', cause });
+    expect(first.closed).toBe(true);
+    expect(open).toHaveBeenCalledTimes(2);
+    await expect(next).resolves.toEqual({ address: ADDRESS, token: TOKEN });
   });
 });

@@ -104,6 +104,26 @@ function refusedAtOnce<T>(args: Promise<ActArguments>, code: XipWalletErrorCode)
   return Promise.reject(new XipWalletError(code));
 }
 
+/** A version 4 UUID's bytes. */
+const UUID_BYTES = 16;
+
+/** The four digits a UUID's variant begins with. */
+const UUID_VARIANT_DIGITS = '89ab';
+
+/**
+ * A request's id as a version 4 UUID writes it, made from `getRandomValues`, which a page that isn't
+ * a secure context has and `randomUUID` does not.
+ */
+function requestId(): string {
+  const hex = Array.from(crypto.getRandomValues(new Uint8Array(UUID_BYTES)), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
+  const variant = UUID_VARIANT_DIGITS.charAt(
+    Number.parseInt(hex.charAt(16), 16) % UUID_VARIANT_DIGITS.length,
+  );
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-${variant}${hex.slice(17, 20)}-${hex.slice(20)}`;
+}
+
 export class XipWallet {
   private readonly appOrigin: string;
   private popup: Window | null = null;
@@ -133,7 +153,8 @@ export class XipWallet {
 
   /**
    * Opens the pop-up for the act `args` names, before anything awaits, and settles with its result
-   * as `resultOf` reads it.
+   * as `resultOf` reads it. The request's id is made before the pop-up opens, so that nothing
+   * between the open and the listeners can fail it.
    */
   private act<T>(args: Promise<ActArguments>, resultOf: (value: unknown) => T | null): Promise<T> {
     const open = this.popup;
@@ -141,11 +162,11 @@ export class XipWallet {
       open.focus();
       return refusedAtOnce(args, 'busy');
     }
+    const id = requestId();
     const popup = window.open(`${this.appOrigin}${ACT_PATH}`, '_blank', popupFeatures());
     if (popup === null) return refusedAtOnce(args, 'blocked');
     this.popup = popup;
     return new Promise<T>((resolve, reject) => {
-      const id = crypto.randomUUID();
       let request: RequestMessage | null = null;
       let isReady = false;
       let isConfirmed = false;
@@ -160,9 +181,18 @@ export class XipWallet {
         if ('result' in outcome) resolve(outcome.result);
         else reject(outcome.error);
       };
-      /** Posts the request once its arguments are in and the pop-up is ready, and at each ready after. */
+      /**
+       * Posts the request once its arguments are in and the pop-up is ready, and at each ready after.
+       * A request the browser can't post, such as one holding a value a page gave that can't be
+       * cloned, ends the act refused, as an argument that isn't in shape does.
+       */
       const post = (): void => {
-        if (isReady && request !== null && !isSettled) popup.postMessage(request, this.appOrigin);
+        if (!isReady || request === null || isSettled) return;
+        try {
+          popup.postMessage(request, this.appOrigin);
+        } catch (cause: unknown) {
+          finish({ error: new XipWalletError('refused', { cause }) });
+        }
       };
       const onMessage = (event: MessageEvent): void => {
         if (event.source !== popup || event.origin !== this.appOrigin) return;
